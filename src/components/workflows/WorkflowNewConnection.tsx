@@ -166,6 +166,15 @@ export const WorkflowNewConnection: React.FC<WorkflowNewConnectionProps> = ({
     [serializedItems]
   );
 
+  const uomBreakdown = useMemo(() => {
+    const map: Record<string, number> = {};
+    ncItems.forEach((i) => {
+      const uom = (i.primaryUom || i.unit || 'Ea').trim();
+      map[uom] = (map[uom] || 0) + i.quantity;
+    });
+    return map;
+  }, [ncItems]);
+
   // Filtered customer issuances for tracker tab
   const filteredIssuances = useMemo(() => {
     return customerIssuances.filter((iss) => {
@@ -607,11 +616,31 @@ export const WorkflowNewConnection: React.FC<WorkflowNewConnectionProps> = ({
         </div>
 
         <div className="card" style={{ padding: '14px 18px', borderLeft: '4px solid var(--status-success)' }}>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Total On-Hand Stock</div>
-          <div style={{ fontSize: '1.65rem', fontWeight: 800, color: 'var(--status-success)', marginTop: 4 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Total On-Hand Stock</div>
+            <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 600 }}>Unit Breakdown</span>
+          </div>
+          <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--status-success)', marginTop: 4 }}>
             {totalOnHand.toLocaleString()}
           </div>
-          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Units, Spools &amp; Accessories</div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 8 }}>
+            {Object.entries(uomBreakdown).map(([uom, qty]) => (
+              <span
+                key={uom}
+                style={{
+                  fontSize: '0.7rem',
+                  fontWeight: 700,
+                  backgroundColor: '#DCFCE7',
+                  color: '#15803D',
+                  padding: '2px 8px',
+                  borderRadius: 4,
+                  border: '1px solid #86EFAC',
+                }}
+              >
+                {qty.toLocaleString()} {uom}
+              </span>
+            ))}
+          </div>
         </div>
 
         <div className="card" style={{ padding: '14px 18px', borderLeft: '4px solid #0284C7' }}>
@@ -810,8 +839,8 @@ export const WorkflowNewConnection: React.FC<WorkflowNewConnectionProps> = ({
                   <th style={{ width: 36, textAlign: 'center' }}>#</th>
                   <th style={{ width: 150 }}>Item Code</th>
                   <th>Item Description</th>
-                  <th style={{ width: 90, textAlign: 'center' }}>Primary</th>
-                  <th style={{ width: 110, textAlign: 'center' }}>On-hand</th>
+                  <th style={{ width: 100, textAlign: 'center' }}>Primary UOM</th>
+                  <th style={{ width: 120, textAlign: 'center' }}>On-hand</th>
                   <th style={{ width: 120, textAlign: 'center' }}>Tracking</th>
                   <th style={{ width: 140, textAlign: 'right' }}>Actions</th>
                 </tr>
@@ -840,15 +869,16 @@ export const WorkflowNewConnection: React.FC<WorkflowNewConnectionProps> = ({
                     <td style={{ textAlign: 'center' }}>
                       <span
                         style={{
-                          fontSize: '0.72rem',
+                          fontSize: '0.75rem',
                           fontWeight: 700,
-                          color: 'var(--text-muted)',
-                          padding: '2px 6px',
-                          borderRadius: 3,
-                          backgroundColor: '#F1F5F9',
+                          color: 'var(--slt-deep-blue)',
+                          padding: '2px 8px',
+                          borderRadius: 4,
+                          backgroundColor: 'rgba(0, 86, 179, 0.08)',
+                          border: '1px solid rgba(0, 86, 179, 0.2)',
                         }}
                       >
-                        {item.unit}
+                        {item.primaryUom || item.unit}
                       </span>
                     </td>
                     <td style={{ textAlign: 'center' }}>
@@ -864,7 +894,7 @@ export const WorkflowNewConnection: React.FC<WorkflowNewConnectionProps> = ({
                           minWidth: 38,
                         }}
                       >
-                        {item.quantity.toLocaleString()}
+                        {item.quantity.toLocaleString()} {item.primaryUom || item.unit}
                       </span>
                     </td>
                     <td style={{ textAlign: 'center' }}>

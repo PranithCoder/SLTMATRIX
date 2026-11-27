@@ -68,7 +68,11 @@ export interface InventoryItem {
   quantity: number;     // On-hand stock
   receiving?: number;   // Receiving stage
   inbound?: number;     // Inbound stage
-  unit: 'PCS' | 'METERS' | 'SETS' | 'ROLLS' | 'UNITS';
+  unit: 'PCS' | 'METERS' | 'SETS' | 'ROLLS' | 'UNITS' | string;
+  primaryUom?: string;  // Primary UOM: e.g. 'Ea', 'km', 'Pkg', 'm'
+  org?: string;         // e.g. 'OTC'
+  locator?: string;     // e.g. 'TC-01-SF-260103-999'
+  rev?: string;         // Revision
   isSerialized: boolean;
   serialNumbers?: string[]; // Serial numbers currently in stock
   minThreshold: number;

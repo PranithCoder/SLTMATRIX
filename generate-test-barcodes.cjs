@@ -2,17 +2,17 @@ const fs = require('fs');
 
 // Code 128 (Subset B) Generator
 const CODE128_PATTERNS = [
-  '212222','222122','222221','121223','121322','131222','122213','122312','132212','221213',
-  '221312','231212','112232','122132','122231','113222','123122','123221','223211','221132',
-  '221231','213212','223112','312131','311222','321122','321221','312212','322112','322211',
-  '212123','212321','232121','111323','131123','131321','112313','132113','132311','211313',
-  '231113','231311','112133','112331','132131','113123','113321','133121','313121','211331',
-  '231131','213113','213311','213131','311123','311321','331121','312113','312311','332111',
-  '314111','221411','431111','111224','111422','121124','121421','141122','141221','112214',
-  '112412','122114','122411','142112','142211','241211','221114','413111','241112','134111',
-  '111242','121142','121241','114212','124112','124211','411212','421112','421211','212141',
-  '214121','412121','111143','111341','131141','114113','114311','411113','411311','113141',
-  '114131','311141','411131','211412','211214','211232','2331112'
+  '212222', '222122', '222221', '121223', '121322', '131222', '122213', '122312', '132212', '221213',
+  '221312', '231212', '112232', '122132', '122231', '113222', '123122', '123221', '223211', '221132',
+  '221231', '213212', '223112', '312131', '311222', '321122', '321221', '312212', '322112', '322211',
+  '212123', '212321', '232121', '111323', '131123', '131321', '112313', '132113', '132311', '211313',
+  '231113', '231311', '112133', '112331', '132131', '113123', '113321', '133121', '313121', '211331',
+  '231131', '213113', '213311', '213131', '311123', '311321', '331121', '312113', '312311', '332111',
+  '314111', '221411', '431111', '111224', '111422', '121124', '121421', '141122', '141221', '112214',
+  '112412', '122114', '122411', '142112', '142211', '241211', '221114', '413111', '241112', '134111',
+  '111242', '121142', '121241', '114212', '124112', '124211', '411212', '421112', '421211', '212141',
+  '214121', '412121', '111143', '111341', '131141', '114113', '114311', '411113', '411311', '113141',
+  '114131', '311141', '411131', '211412', '211214', '211232', '2331112'
 ];
 
 function generateCode128Svg(text, customHeight = 110) {
@@ -269,6 +269,41 @@ const html = `<!DOCTYPE html>
             <img src="https://barcode.tec-it.com/barcode.ashx?data=SLT-ONT-98205&code=QRCode" alt="QR" style="max-height:110px;">
             <div style="font-family:monospace; font-size:0.75rem; font-weight:700; margin-top:4px;">SLT-ONT-98205</div>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Inventory Barcodes for CPEFTH064S (TENDA / HG7) -->
+  <div style="max-width: 1080px; margin: 0 auto 24px;">
+    <div style="background: white; border-radius: 12px; border: 2px solid #0056B3; padding: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom: 16px;">
+        <div>
+          <span style="background:#0056B3; color:#fff; font-size:0.75rem; font-weight:700; padding:3px 10px; border-radius:4px;">LIVE STOCK BARCODES</span>
+          <h2 style="color:#0056B3; font-size:1.3rem; margin-top:4px;">CPEFTH064S — FTTH ONT (TENDA / HG7)</h2>
+          <p style="color:#64748B; font-size:0.82rem; margin:0;">5 In-Stock Serial Numbers (Locator: TC-01-SF-260103-999)</p>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+        <div style="border: 1px solid #CBD5E1; border-radius: 8px; padding: 12px; text-align: center; background: #F8FAFC;">
+          <div style="font-size: 0.75rem; font-weight: 700; color: #475569; margin-bottom: 6px;">Serial #1</div>
+          ${generateCode128Svg('TDTCE4CA6178', 65)}
+        </div>
+        <div style="border: 1px solid #CBD5E1; border-radius: 8px; padding: 12px; text-align: center; background: #F8FAFC;">
+          <div style="font-size: 0.75rem; font-weight: 700; color: #475569; margin-bottom: 6px;">Serial #2</div>
+          ${generateCode128Svg('TDTCE4CA6100', 65)}
+        </div>
+        <div style="border: 1px solid #CBD5E1; border-radius: 8px; padding: 12px; text-align: center; background: #F8FAFC;">
+          <div style="font-size: 0.75rem; font-weight: 700; color: #475569; margin-bottom: 6px;">Serial #3</div>
+          ${generateCode128Svg('TDTCE4C84730', 65)}
+        </div>
+        <div style="border: 1px solid #CBD5E1; border-radius: 8px; padding: 12px; text-align: center; background: #F8FAFC;">
+          <div style="font-size: 0.75rem; font-weight: 700; color: #475569; margin-bottom: 6px;">Serial #4</div>
+          ${generateCode128Svg('TDTCE4C81BE8', 65)}
+        </div>
+        <div style="border: 1px solid #CBD5E1; border-radius: 8px; padding: 12px; text-align: center; background: #F8FAFC;">
+          <div style="font-size: 0.75rem; font-weight: 700; color: #475569; margin-bottom: 6px;">Serial #5</div>
+          ${generateCode128Svg('TDTCE4C84768', 65)}
         </div>
       </div>
     </div>

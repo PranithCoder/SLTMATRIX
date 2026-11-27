@@ -186,7 +186,6 @@ export const subscribeToInventory = (callback: (items: InventoryItem[]) => void)
   return onSnapshot(
     colRef,
     (snapshot) => {
-      if (snapshot.empty) return;
       const items = snapshot.docs.map((d) => ({ ...d.data(), id: d.id } as InventoryItem));
       callback(items);
     },
@@ -201,7 +200,6 @@ export const subscribeToLedger = (callback: (transactions: LedgerTransaction[]) 
   return onSnapshot(
     colRef,
     (snapshot) => {
-      if (snapshot.empty) return;
       const txs = snapshot.docs.map((d) => ({ ...d.data(), id: d.id } as LedgerTransaction));
       txs.sort((a, b) => (b.timestamp || "").localeCompare(a.timestamp || ""));
       callback(txs);
@@ -232,7 +230,6 @@ export const subscribeToCustomerIssuances = (callback: (issuances: CustomerIssua
   return onSnapshot(
     colRef,
     (snapshot) => {
-      if (snapshot.empty) return;
       const issuances = snapshot.docs.map((d) => ({ ...d.data(), id: d.id } as CustomerIssuance));
       callback(issuances);
     },
@@ -247,7 +244,6 @@ export const subscribeToTransfers = (callback: (transfers: StockTransfer[]) => v
   return onSnapshot(
     colRef,
     (snapshot) => {
-      if (snapshot.empty) return;
       const transfers = snapshot.docs.map((d) => ({ ...d.data(), id: d.id } as StockTransfer));
       callback(transfers);
     },

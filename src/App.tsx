@@ -143,7 +143,7 @@ export const App: React.FC = () => {
   // Real-time bidirectional Firestore database sync across all operators
   useEffect(() => {
     const unsubInventory = subscribeToInventory((liveItems) => {
-      if (liveItems && liveItems.length > 0) {
+      if (liveItems) {
         storageService.setLiveInventory(liveItems);
         setInventory(liveItems);
       }

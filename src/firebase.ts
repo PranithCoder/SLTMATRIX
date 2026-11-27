@@ -17,13 +17,13 @@ import {
 
 // Firebase config is read from Vite environment variables (or defaults)
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyDVfGttgp9uQogKTDBYzUknokJoXH-NZcs",
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "slt-matrix.firebaseapp.com",
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "slt-matrix",
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "slt-matrix.firebasestorage.app",
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "596272385139",
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:596272385139:web:70df813556016361632e06",
-  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || "G-ZJS6SW6MM5",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyBP7FFQfTrxh8RZeEibD9kLbXqMBqXx4I4",
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "sltmatrix.firebaseapp.com",
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "sltmatrix",
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "sltmatrix.firebasestorage.app",
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "742298639929",
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:742298639929:web:c352d1f718cebd22a677e8",
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || "G-VWYEPTYV1R",
 };
 
 // Initialise Firebase app (singleton)

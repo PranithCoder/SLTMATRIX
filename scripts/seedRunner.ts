@@ -8,13 +8,13 @@ import {
 } from "../src/services/storage";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyDVfGttgp9uQogKTDBYzUknokJoXH-NZcs",
-  authDomain: "slt-matrix.firebaseapp.com",
-  projectId: "slt-matrix",
-  storageBucket: "slt-matrix.firebasestorage.app",
-  messagingSenderId: "596272385139",
-  appId: "1:596272385139:web:70df813556016361632e06",
-  measurementId: "G-ZJS6SW6MM5",
+  apiKey: "AIzaSyBP7FFQfTrxh8RZeEibD9kLbXqMBqXx4I4",
+  authDomain: "sltmatrix.firebaseapp.com",
+  projectId: "sltmatrix",
+  storageBucket: "sltmatrix.firebasestorage.app",
+  messagingSenderId: "742298639929",
+  appId: "1:742298639929:web:c352d1f718cebd22a677e8",
+  measurementId: "G-VWYEPTYV1R",
 };
 
 const app = initializeApp(firebaseConfig);

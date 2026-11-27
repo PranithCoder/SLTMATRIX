@@ -52,20 +52,22 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [serialSearchQuery, setSerialSearchQuery] = useState('');
 
-  // Subcategory metrics
+  // Subcategory metrics & UOM breakdown
   const categoryStats = useMemo(() => {
-    const stats: Record<SubCategoryCode, { totalQty: number; itemCount: number; lowStockCount: number }> = {
-      'TCOPNC': { totalQty: 0, itemCount: 0, lowStockCount: 0 },
-      'TCOPNC-R': { totalQty: 0, itemCount: 0, lowStockCount: 0 },
-      'TCOPNC-C': { totalQty: 0, itemCount: 0, lowStockCount: 0 },
-      'TC-OPCDR': { totalQty: 0, itemCount: 0, lowStockCount: 0 },
-      'TC-OPCDR-R': { totalQty: 0, itemCount: 0, lowStockCount: 0 },
+    const stats: Record<SubCategoryCode, { totalQty: number; itemCount: number; lowStockCount: number; uomBreakdown: Record<string, number> }> = {
+      'TCOPNC': { totalQty: 0, itemCount: 0, lowStockCount: 0, uomBreakdown: {} },
+      'TCOPNC-R': { totalQty: 0, itemCount: 0, lowStockCount: 0, uomBreakdown: {} },
+      'TCOPNC-C': { totalQty: 0, itemCount: 0, lowStockCount: 0, uomBreakdown: {} },
+      'TC-OPCDR': { totalQty: 0, itemCount: 0, lowStockCount: 0, uomBreakdown: {} },
+      'TC-OPCDR-R': { totalQty: 0, itemCount: 0, lowStockCount: 0, uomBreakdown: {} },
     };
 
     inventory.forEach((item) => {
       if (stats[item.subCategory]) {
         stats[item.subCategory].totalQty += item.quantity;
         stats[item.subCategory].itemCount += 1;
+        const uom = (item.primaryUom || item.unit || 'Ea').trim();
+        stats[item.subCategory].uomBreakdown[uom] = (stats[item.subCategory].uomBreakdown[uom] || 0) + item.quantity;
         if (item.minThreshold > 0 && item.quantity <= item.minThreshold) {
           stats[item.subCategory].lowStockCount += 1;
         }
@@ -73,6 +75,15 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     });
 
     return stats;
+  }, [inventory]);
+
+  const overallUomBreakdown = useMemo(() => {
+    const map: Record<string, number> = {};
+    inventory.forEach((i) => {
+      const uom = (i.primaryUom || i.unit || 'Ea').trim();
+      map[uom] = (map[uom] || 0) + i.quantity;
+    });
+    return map;
   }, [inventory]);
 
   // Filtered inventory list
@@ -113,14 +124,14 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
 
   // Export CSV Report
   const handleExportCSV = () => {
-    const headers = ['Material Code', 'Description', 'Sub-Category', 'Quantity', 'Unit', 'Bin Location', 'Serialized', 'Last Updated'];
+    const headers = ['Material Code', 'Description', 'Sub-Category', 'Primary UOM', 'Quantity', 'Bin / Locator', 'Serialized', 'Last Updated'];
     const rows = inventory.map((i) => [
       `"${i.materialCode}"`,
-      `"${i.description}"`,
+      `"${i.description.replace(/"/g, '""')}"`,
       `"${i.subCategory}"`,
+      `"${i.primaryUom || i.unit}"`,
       i.quantity,
-      `"${i.unit}"`,
-      `"${i.binLocation || ''}"`,
+      `"${i.binLocation || i.locator || ''}"`,
       i.isSerialized ? 'YES' : 'NO',
       `"${i.lastUpdated}"`,
     ]);
@@ -215,7 +226,26 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
             {categoryStats['TCOPNC'].totalQty.toLocaleString()}
           </div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 2 }}>
-            56 Verification Items ({categoryStats['TCOPNC'].totalQty.toLocaleString()} Units)
+            {categoryStats['TCOPNC'].itemCount} Items ({categoryStats['TCOPNC'].totalQty.toLocaleString()} Units)
+          </div>
+          {/* UOM Breakdown Badges */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 8 }}>
+            {Object.entries(categoryStats['TCOPNC'].uomBreakdown).map(([uom, qty]) => (
+              <span
+                key={uom}
+                style={{
+                  fontSize: '0.68rem',
+                  fontWeight: 700,
+                  backgroundColor: 'rgba(0, 86, 179, 0.08)',
+                  color: 'var(--slt-deep-blue)',
+                  padding: '2px 6px',
+                  borderRadius: 4,
+                  border: '1px solid rgba(0, 86, 179, 0.2)',
+                }}
+              >
+                {qty.toLocaleString()} {uom}
+              </span>
+            ))}
           </div>
           <div style={{ fontSize: '0.7rem', color: 'var(--slt-deep-blue)', fontWeight: 600, marginTop: 6 }}>
             Prime Stock & Serial Tracked
@@ -241,8 +271,28 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
             {categoryStats['TCOPNC-R'].totalQty.toLocaleString()}
           </div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 2 }}>
-            Returned from Central Workshop
+            {categoryStats['TCOPNC-R'].itemCount} Items ({categoryStats['TCOPNC-R'].totalQty.toLocaleString()} Units)
           </div>
+          {Object.keys(categoryStats['TCOPNC-R'].uomBreakdown).length > 0 && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 8 }}>
+              {Object.entries(categoryStats['TCOPNC-R'].uomBreakdown).map(([uom, qty]) => (
+                <span
+                  key={uom}
+                  style={{
+                    fontSize: '0.68rem',
+                    fontWeight: 700,
+                    backgroundColor: '#FFF7ED',
+                    color: '#EA580C',
+                    padding: '2px 6px',
+                    borderRadius: 4,
+                    border: '1px solid #FDBA74',
+                  }}
+                >
+                  {qty.toLocaleString()} {uom}
+                </span>
+              ))}
+            </div>
+          )}
           <div style={{ fontSize: '0.7rem', color: '#EA580C', fontWeight: 600, marginTop: 6 }}>
             Inbound from Repair Center
           </div>
@@ -267,8 +317,28 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
             {categoryStats['TCOPNC-C'].totalQty.toLocaleString()}
           </div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 2 }}>
-            Direct Customer Collections
+            {categoryStats['TCOPNC-C'].itemCount} Items ({categoryStats['TCOPNC-C'].totalQty.toLocaleString()} Units)
           </div>
+          {Object.keys(categoryStats['TCOPNC-C'].uomBreakdown).length > 0 && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 8 }}>
+              {Object.entries(categoryStats['TCOPNC-C'].uomBreakdown).map(([uom, qty]) => (
+                <span
+                  key={uom}
+                  style={{
+                    fontSize: '0.68rem',
+                    fontWeight: 700,
+                    backgroundColor: '#FAF5FF',
+                    color: '#7E22CE',
+                    padding: '2px 6px',
+                    borderRadius: 4,
+                    border: '1px solid #D8B4FE',
+                  }}
+                >
+                  {qty.toLocaleString()} {uom}
+                </span>
+              ))}
+            </div>
+          )}
           <div style={{ fontSize: '0.7rem', color: '#7E22CE', fontWeight: 600, marginTop: 6 }}>
             Churn &amp; Premise Recovery
           </div>
@@ -293,10 +363,30 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
             {categoryStats['TC-OPCDR'].totalQty.toLocaleString()}
           </div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 2 }}>
-            86 Verification Items ({categoryStats['TC-OPCDR'].totalQty.toLocaleString()} Units)
+            {categoryStats['TC-OPCDR'].itemCount} Items ({categoryStats['TC-OPCDR'].totalQty.toLocaleString()} Units)
           </div>
+          {Object.keys(categoryStats['TC-OPCDR'].uomBreakdown).length > 0 && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 8 }}>
+              {Object.entries(categoryStats['TC-OPCDR'].uomBreakdown).map(([uom, qty]) => (
+                <span
+                  key={uom}
+                  style={{
+                    fontSize: '0.68rem',
+                    fontWeight: 700,
+                    backgroundColor: '#F0FDF4',
+                    color: '#15803D',
+                    padding: '2px 6px',
+                    borderRadius: 4,
+                    border: '1px solid #86EFAC',
+                  }}
+                >
+                  {qty.toLocaleString()} {uom}
+                </span>
+              ))}
+            </div>
+          )}
           <div style={{ fontSize: '0.7rem', color: 'var(--slt-deep-blue)', fontWeight: 600, marginTop: 6 }}>
-            Locator & Work Order Tracked
+            Locator &amp; Work Order Tracked
           </div>
         </div>
 
@@ -319,8 +409,28 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
             {categoryStats['TC-OPCDR-R'].totalQty.toLocaleString()}
           </div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 2 }}>
-            10 Verification Items ({categoryStats['TC-OPCDR-R'].totalQty.toLocaleString()} Units)
+            {categoryStats['TC-OPCDR-R'].itemCount} Items ({categoryStats['TC-OPCDR-R'].totalQty.toLocaleString()} Units)
           </div>
+          {Object.keys(categoryStats['TC-OPCDR-R'].uomBreakdown).length > 0 && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 8 }}>
+              {Object.entries(categoryStats['TC-OPCDR-R'].uomBreakdown).map(([uom, qty]) => (
+                <span
+                  key={uom}
+                  style={{
+                    fontSize: '0.68rem',
+                    fontWeight: 700,
+                    backgroundColor: '#F0F9FF',
+                    color: '#0284C7',
+                    padding: '2px 6px',
+                    borderRadius: 4,
+                    border: '1px solid #BAE6FD',
+                  }}
+                >
+                  {qty.toLocaleString()} {uom}
+                </span>
+              ))}
+            </div>
+          )}
           <div style={{ fontSize: '0.7rem', color: '#0284C7', fontWeight: 600, marginTop: 6 }}>
             Locator: USB-TC-OPCD--
           </div>
@@ -603,8 +713,9 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 <th>Sub-Category</th>
                 <th>Material SKU</th>
                 <th>Description</th>
+                <th style={{ textAlign: 'center' }}>Primary UOM</th>
                 <th style={{ textAlign: 'right' }}>Stock Level</th>
-                <th>Bin / Location</th>
+                <th>Locator / Bin</th>
                 <th>Tracking</th>
                 <th style={{ textAlign: 'right' }}>Actions</th>
               </tr>
@@ -641,9 +752,24 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                         Updated: {item.lastUpdated}
                       </div>
                     </td>
+                    <td style={{ textAlign: 'center' }}>
+                      <span
+                        className="code-tag"
+                        style={{
+                          fontSize: '0.75rem',
+                          fontWeight: 700,
+                          backgroundColor: 'rgba(0, 86, 179, 0.08)',
+                          color: 'var(--slt-deep-blue)',
+                          border: '1px solid rgba(0, 86, 179, 0.2)',
+                          padding: '2px 8px',
+                        }}
+                      >
+                        {item.primaryUom || item.unit}
+                      </span>
+                    </td>
                     <td style={{ textAlign: 'right' }}>
                       <div style={{ fontWeight: 800, fontSize: '1rem', color: isLow ? 'var(--status-danger)' : 'var(--text-primary)' }}>
-                        {item.quantity} {item.unit}
+                        {item.quantity.toLocaleString()}
                       </div>
                       {isLow && (
                         <div style={{ fontSize: '0.68rem', color: 'var(--status-danger)', fontWeight: 700 }}>
@@ -653,7 +779,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                     </td>
                     <td>
                       <span className="code-tag" style={{ fontSize: '0.75rem' }}>
-                        {item.binLocation || 'BIN-01'}
+                        {item.binLocation || item.locator || 'BIN-01'}
                       </span>
                     </td>
                     <td>
@@ -777,7 +903,10 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                     {item.materialCode}
                   </strong>
                   <span className="code-tag" style={{ fontSize: '0.7rem' }}>
-                    {item.binLocation || 'BIN-01'}
+                    {item.binLocation || item.locator || 'BIN-01'}
+                  </span>
+                  <span className="code-tag" style={{ fontSize: '0.7rem', fontWeight: 700, backgroundColor: 'rgba(0, 86, 179, 0.08)', color: 'var(--slt-deep-blue)' }}>
+                    UOM: {item.primaryUom || item.unit}
                   </span>
                 </div>
 
@@ -794,7 +923,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                   <div>
                     <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', display: 'block' }}>Stock On Hand</span>
                     <strong style={{ fontSize: '1.15rem', color: isLow ? 'var(--status-danger)' : 'var(--text-primary)' }}>
-                      {item.quantity.toLocaleString()} <span style={{ fontSize: '0.8rem', fontWeight: 600 }}>{item.unit}</span>
+                      {item.quantity.toLocaleString()} <span style={{ fontSize: '0.8rem', fontWeight: 600 }}>{item.primaryUom || item.unit}</span>
                     </strong>
                     {isLow && (
                       <span style={{ fontSize: '0.65rem', color: 'var(--status-danger)', fontWeight: 700, display: 'block' }}>

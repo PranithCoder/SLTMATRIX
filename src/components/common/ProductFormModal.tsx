@@ -51,6 +51,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
   const [subCategory, setSubCategory] = useState<SubCategoryCode>(defaultSubCategory);
   const [materialCode, setMaterialCode] = useState('');
   const [description, setDescription] = useState('');
+  const [primaryUom, setPrimaryUom] = useState<string>('Ea');
   const [unit, setUnit] = useState<InventoryItem['unit']>('UNITS');
   const [quantity, setQuantity] = useState<number>(1);
   const [receiving, setReceiving] = useState<number>(0);
@@ -67,6 +68,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       setSubCategory(editingItem.subCategory);
       setMaterialCode(editingItem.materialCode);
       setDescription(editingItem.description);
+      setPrimaryUom(editingItem.primaryUom || 'Ea');
       setUnit(editingItem.unit);
       setQuantity(editingItem.quantity);
       setReceiving(editingItem.receiving || 0);
@@ -79,6 +81,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       setSubCategory(defaultSubCategory);
       setMaterialCode('');
       setDescription('');
+      setPrimaryUom('Ea');
       setUnit('UNITS');
       setQuantity(1);
       setReceiving(0);
@@ -136,6 +139,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
             description: cleanDesc,
             subCategory,
             mainCategory,
+            primaryUom: primaryUom.trim() || 'Ea',
             unit,
             quantity: Number(quantity),
             receiving: Number(receiving),
@@ -157,6 +161,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
             description: cleanDesc,
             subCategory,
             mainCategory,
+            primaryUom: primaryUom.trim() || 'Ea',
             unit,
             quantity: Number(quantity),
             receiving: Number(receiving),
@@ -337,8 +342,8 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
             )}
           </div>
 
-          {/* Material Code & Unit */}
-          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 14 }}>
+          {/* Material Code, Primary UOM & Unit */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr 1fr', gap: 14 }}>
             <div className="input-group">
               <label className="input-label" style={{ fontWeight: 700 }}>
                 <Tag size={14} color="var(--slt-deep-blue)" />
@@ -358,7 +363,23 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
 
             <div className="input-group">
               <label className="input-label" style={{ fontWeight: 700 }}>
-                <span>Unit of Measure</span>
+                <span>Primary UOM</span>
+                <span style={{ color: 'var(--status-danger)' }}>*</span>
+              </label>
+              <input
+                type="text"
+                value={primaryUom}
+                onChange={(e) => setPrimaryUom(e.target.value)}
+                placeholder="e.g. Ea, km, Pkg, m"
+                className="input-field"
+                style={{ fontWeight: 700 }}
+                required
+              />
+            </div>
+
+            <div className="input-group">
+              <label className="input-label" style={{ fontWeight: 700 }}>
+                <span>Category Unit</span>
                 <span style={{ color: 'var(--status-danger)' }}>*</span>
               </label>
               <select
