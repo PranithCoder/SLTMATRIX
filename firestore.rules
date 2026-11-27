@@ -1,0 +1,42 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Inventory Catalog & Stock
+    // Readable by all operational staff; updates validated for positive quantities
+    match /inventory/{itemId} {
+      allow read: if true;
+      allow write: if request.resource.data.quantity >= 0;
+    }
+
+    // 2. Audit Ledger (Immutable Transactions)
+    // Records can be created and read, but NEVER modified or deleted to ensure strict audit trail
+    match /ledger/{transactionId} {
+      allow read, create: if true;
+      allow update, delete: if false;
+    }
+
+    // 3. Customer Issuances (New Connections & Churn Dispatches)
+    match /customerIssuances/{issuanceId} {
+      allow read, create, update: if true;
+      allow delete: if false;
+    }
+
+    // 4. Warehouse & Van Stock Transfers
+    match /transfers/{transferId} {
+      allow read, create, update: if true;
+      allow delete: if false;
+    }
+
+    // 5. User Profiles & Roles
+    match /users/{userId} {
+      allow read, write: if true;
+    }
+
+    // 6. System Alerts & Threshold Notifications
+    match /alerts/{alertId} {
+      allow read, write: if true;
+    }
+  }
+}

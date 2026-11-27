@@ -1,15 +1,8 @@
 import { initializeApp } from "firebase/app";
-import { initializeFirestore, collection, getDocs, writeBatch, doc } from "firebase/firestore";
+import { initializeFirestore, collection, getDocs, writeBatch } from "firebase/firestore";
+import { loadEnv } from "./loadEnv.mjs";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyBP7FFQfTrxh8RZeEibD9kLbXqMBqXx4I4",
-  authDomain: "sltmatrix.firebaseapp.com",
-  projectId: "sltmatrix",
-  storageBucket: "sltmatrix.firebasestorage.app",
-  messagingSenderId: "742298639929",
-  appId: "1:742298639929:web:c352d1f718cebd22a677e8",
-  measurementId: "G-VWYEPTYV1R"
-};
+const firebaseConfig = loadEnv();
 
 const app = initializeApp(firebaseConfig);
 const db = initializeFirestore(app, { ignoreUndefinedProperties: true });

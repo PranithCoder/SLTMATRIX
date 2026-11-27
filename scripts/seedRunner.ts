@@ -8,13 +8,13 @@ import {
 } from "../src/services/storage";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBP7FFQfTrxh8RZeEibD9kLbXqMBqXx4I4",
-  authDomain: "sltmatrix.firebaseapp.com",
-  projectId: "sltmatrix",
-  storageBucket: "sltmatrix.firebasestorage.app",
-  messagingSenderId: "742298639929",
-  appId: "1:742298639929:web:c352d1f718cebd22a677e8",
-  measurementId: "G-VWYEPTYV1R",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
 const app = initializeApp(firebaseConfig);

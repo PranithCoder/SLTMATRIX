@@ -15,15 +15,15 @@ import {
   limit,
 } from "firebase/firestore";
 
-// Firebase config is read from Vite environment variables (or defaults)
+// Firebase config is read strictly from Vite environment variables (.env / .env.local)
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyBP7FFQfTrxh8RZeEibD9kLbXqMBqXx4I4",
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "sltmatrix.firebaseapp.com",
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "sltmatrix",
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "sltmatrix.firebasestorage.app",
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "742298639929",
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:742298639929:web:c352d1f718cebd22a677e8",
-  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || "G-VWYEPTYV1R",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
 // Initialise Firebase app (singleton)
